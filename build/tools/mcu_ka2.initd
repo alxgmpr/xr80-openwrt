@@ -1,0 +1,16 @@
+#!/bin/sh /etc/rc.common
+# MCU keepalive v2 — runs /sbin/mcu_ka2 as a respawning daemon from early boot.
+# mcu_ka2 does stock mcumgr's startup config ONCE then polls the ADC (write 0x07=chan; read 0x08)
+# for 7 channels every 8s, forever — this ongoing poll is what satisfies the STM32 supervisor's
+# ~290s power timer. Replaces the ineffective one-time /etc/init.d/mcu_init handshake (which
+# configured the supervisor but then went silent, so the box reset at ~290s).
+# procd service model: respawns if it dies, and (unlike the old logger-based mcu_init) does not
+# depend on logd ordering.
+USE_PROCD=1
+START=11
+start_service() {
+	procd_open_instance
+	procd_set_param command /sbin/mcu_ka2
+	procd_set_param respawn 3600 5 0
+	procd_close_instance
+}

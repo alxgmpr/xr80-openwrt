@@ -1,0 +1,44 @@
+# ---- build inputs/outputs (fetched or generated; never commit) ----
+build/cache/
+build/out/
+build/openwrt-rootfs.sqsh
+build/root_fs/
+build/linux-*/
+*.ext4
+*.img
+*.img.gz
+*.sqsh
+Image
+Image-*
+
+# ---- upstream firmware images / device dumps (proprietary; never commit) ----
+*.tar
+*.bin
+*.tgz
+emmc_backup/
+firmware/
+
+# ---- secrets: SSH keys, host keys, TLS keys (NEVER commit) ----
+id_*
+*_id_*
+*.pem
+*.p12
+*.key
+*_key
+*_ecdsa
+*_ed25519
+*_rsa
+!*.pub          # public keys are fine, private are not — but default-deny above already blocks id_*
+
+# ---- proprietary Sierra Wireless firmware extracts (do NOT redistribute) ----
+mcu_re/
+stock_led/
+stock-*.dts
+stock-*.dtb
+app.js
+vendors.js
+
+# ---- editor / OS cruft ----
+.DS_Store
+*.swp
+*~

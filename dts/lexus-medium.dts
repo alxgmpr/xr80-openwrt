@@ -1,0 +1,441 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Device Tree Include file for Freescale Layerscape-1043A family SoC.
+ *
+ * Copyright 2014-2015 Freescale Semiconductor, Inc.
+ * Copyright 2018 NXP
+ *
+ * Mingkai Hu <Mingkai.hu@freescale.com>
+ */
+
+/dts-v1/;
+#include "fsl-ls1043a.dtsi"
+
+/ {
+	model = "LS1043A RDB Board";
+	compatible = "fsl,ls1043a-rdb", "fsl,ls1043a";
+
+	aliases {
+		serial0 = &duart0;
+		serial1 = &duart1;
+		serial2 = &duart2;
+		serial3 = &duart3;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&i2c0 {
+	status = "okay";
+
+	ina220@40 {
+		compatible = "ti,ina220";
+		reg = <0x40>;
+		shunt-resistor = <1000>;
+	};
+
+	adt7461a@4c {
+		compatible = "adi,adt7461";
+		reg = <0x4c>;
+	};
+
+	rtc@51 {
+		compatible = "nxp,pcf85263";
+		reg = <0x51>;
+	};
+
+	eeprom@52 {
+		compatible = "atmel,24c512";
+		reg = <0x52>;
+	};
+
+	eeprom@53 {
+		compatible = "atmel,24c512";
+		reg = <0x53>;
+	};
+
+	rtc@68 {
+		compatible = "pericom,pt7c4338";
+		reg = <0x68>;
+	};
+};
+
+&ifc {
+	status = "okay";
+	#address-cells = <2>;
+	#size-cells = <1>;
+	/* NOR, NAND Flashes and FPGA on board */
+	ranges = <0x0 0x0 0x0 0x60000000 0x08000000
+		  0x1 0x0 0x0 0x7e800000 0x00010000
+		  0x2 0x0 0x0 0x7fb00000 0x00000100>;
+
+		nor@0,0 {
+			compatible = "cfi-flash";
+			#address-cells = <1>;
+			#size-cells = <1>;
+			reg = <0x0 0x0 0x8000000>;
+			big-endian;
+			bank-width = <2>;
+			device-width = <1>;
+		};
+
+		nand@1,0 {
+			compatible = "fsl,ifc-nand";
+			#address-cells = <1>;
+			#size-cells = <1>;
+			reg = <0x1 0x0 0x10000>;
+		};
+
+		cpld: board-control@2,0 {
+			compatible = "fsl,ls1043ardb-cpld";
+			reg = <0x2 0x0 0x0000100>;
+		};
+};
+
+&dspi0 {
+	bus-num = <0>;
+	status = "okay";
+
+	flash@0 {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "n25q128a13", "jedec,spi-nor";  /* 16MB */
+		reg = <0>;
+		spi-max-frequency = <1000000>; /* input clock */
+		fsl,spi-cs-sck-delay = <100>;
+		fsl,spi-sck-cs-delay = <100>;
+	};
+
+	slic@2 {
+		compatible = "maxim,ds26522";
+		reg = <2>;
+		spi-max-frequency = <2000000>;
+		fsl,spi-cs-sck-delay = <100>;
+		fsl,spi-sck-cs-delay = <50>;
+	};
+
+	slic@3 {
+		compatible = "maxim,ds26522";
+		reg = <3>;
+		spi-max-frequency = <2000000>;
+		fsl,spi-cs-sck-delay = <100>;
+		fsl,spi-sck-cs-delay = <50>;
+	};
+};
+
+&duart0 {
+	status = "okay";
+};
+
+&duart1 {
+	status = "okay";
+};
+
+#include "fsl-ls1043-post.dtsi"
+
+&fman0 {
+	ethernet@e0000 {
+		phy-handle = <&qsgmii_phy1>;
+		phy-connection-type = "qsgmii";
+	};
+
+	ethernet@e2000 {
+		phy-handle = <&qsgmii_phy2>;
+		phy-connection-type = "qsgmii";
+	};
+
+	ethernet@e4000 {
+		phy-handle = <&rgmii_phy1>;
+		phy-connection-type = "rgmii-id";
+	};
+
+	ethernet@e6000 {
+		phy-handle = <&rgmii_phy2>;
+		phy-connection-type = "rgmii-id";
+	};
+
+	ethernet@e8000 {
+		phy-handle = <&qsgmii_phy3>;
+		phy-connection-type = "qsgmii";
+	};
+
+	ethernet@ea000 {
+		phy-handle = <&qsgmii_phy4>;
+		phy-connection-type = "qsgmii";
+	};
+
+	ethernet@f0000 { /* 10GEC1 */
+		phy-handle = <&aqr105_phy>;
+		phy-connection-type = "xgmii";
+	};
+
+	mdio@fc000 {
+		rgmii_phy1: ethernet-phy@1 {
+			reg = <0x1>;
+		};
+
+		rgmii_phy2: ethernet-phy@2 {
+			reg = <0x2>;
+		};
+
+		qsgmii_phy1: ethernet-phy@4 {
+			reg = <0x4>;
+		};
+
+		qsgmii_phy2: ethernet-phy@5 {
+			reg = <0x5>;
+		};
+
+		qsgmii_phy3: ethernet-phy@6 {
+			reg = <0x6>;
+		};
+
+		qsgmii_phy4: ethernet-phy@7 {
+			reg = <0x7>;
+		};
+	};
+
+	mdio@fd000 {
+		aqr105_phy: ethernet-phy@1 {
+			compatible = "ethernet-phy-ieee802.3-c45";
+			interrupts = <0 132 4>;
+			reg = <0x1>;
+		};
+	};
+};
+
+&uqe {
+	ucc_hdlc: ucc@2000 {
+		compatible = "fsl,ucc-hdlc";
+		rx-clock-name = "clk8";
+		tx-clock-name = "clk9";
+		fsl,rx-sync-clock = "rsync_pin";
+		fsl,tx-sync-clock = "tsync_pin";
+		fsl,tx-timeslot-mask = <0xfffffffe>;
+		fsl,rx-timeslot-mask = <0xfffffffe>;
+		fsl,tdm-framer-type = "e1";
+		fsl,tdm-id = <0>;
+		fsl,siram-entry-id = <0>;
+		fsl,tdm-interface;
+	};
+};
+
+&usb0 {
+	status = "okay";
+};
+
+&usb1 {
+	status = "okay";
+};
+
+
+/ {
+	model = "Sierra AirLink XR80";
+	chosen { stdout-path = &lpuart0; };
+
+	/* device has 1 GB (System RAM ends 0xb7ffffff); RDB placeholder said 2 GB */
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x40000000>;
+	};
+
+	/* mainline RDB aliases serial0-3 to the DUARTs and nothing to the LPUART,
+	 * so fsl_lpuart aborts (-ENODEV) and ttyLP0 never registers -> init panic.
+	 * Give the LPUART serial0 (=> ttyLP0); move displaced DUART0 to serial4. */
+	aliases {
+		serial0 = &lpuart0;
+		serial4 = &duart0;
+	};
+};
+
+&lpuart0 {
+	status = "okay";
+};
+
+/* ---- XR80 RTC: NXP PCF85263 on i2c1 @0x51 (NOT i2c0) ----
+ * The RDB base DTS (copied above) declares rtc@51 + rtc@68 on &i2c0, but on the
+ * XR80 nothing lives at i2c0 @0x51/@0x68, so the driver never binds and there is
+ * no persistent clock. Per the stock DTB the PCF85263 hangs off i2c1 (i2c@2190000).
+ * Enable i2c1, put the RTC there, and delete the bogus i2c0 RTC nodes. Needs
+ * CONFIG_RTC_DRV_PCF85363=y (the rtc-pcf85363 driver matches nxp,pcf85263). This
+ * becomes rtc0 (the only RTC) -> CONFIG_RTC_HCTOSYS sets system time from it at boot. */
+&i2c1 {
+	status = "okay";
+	rtc@51 {
+		compatible = "nxp,pcf85263";
+		reg = <0x51>;
+	};
+};
+&i2c0 {
+	/delete-node/ rtc@51;
+	/delete-node/ rtc@68;
+};
+
+/* ---- XR80 networking: two RGMII 1G ports (DTSEC3 [PRIME] + DTSEC4) ----
+ * RDB puts the RGMII PHYs at MDIO 0x1/0x2; XR80 uses 0x5/0x6 (per stock DTB).
+ * No QSGMII switch on this board -> disable those PHYs+MACs. 5G/10G Aquantia
+ * (ethernet@f0000) deferred to the next step. PHYs assumed powered/out-of-reset
+ * by U-Boot (it enumerates DTSEC3 [PRIME]); add PCAL6524 reset later if needed. */
+&rgmii_phy1 { reg = <0x5>; };
+&rgmii_phy2 { reg = <0x6>; };
+&qsgmii_phy1 { status = "disabled"; };
+&qsgmii_phy2 { status = "disabled"; };
+&qsgmii_phy3 { status = "disabled"; };
+&qsgmii_phy4 { status = "disabled"; };
+&fman0 {
+	ethernet@e0000 { status = "disabled"; };
+	ethernet@e2000 { status = "disabled"; };
+	ethernet@e8000 { status = "disabled"; };
+	ethernet@ea000 { status = "disabled"; };
+	/* ethernet@f0000 (5G/TGEC1) stays ENABLED for the Aquantia bring-up */
+
+	/* v13: pin the stock per-unit MAC addresses (Sierra OUI 00:14:3e), taken from
+	 * this device's stock DTB, so eth0/eth1/eth2 stop getting RANDOM MACs each boot.
+	 * mainline of_get_mac_address() reads local-mac-address. */
+	ethernet@e4000 { local-mac-address = [00 14 3e 20 03 00]; };  /* eth0 DTSEC3 1G */
+	ethernet@e6000 { local-mac-address = [00 14 3e 30 03 00]; };  /* eth1 DTSEC4 1G */
+	ethernet@f0000 { local-mac-address = [00 14 3e 21 03 00]; };  /* eth2 TGEC1 5G */
+};
+
+/* ---- XR80 5GbE main LAN port: TGEC1 (10G MAC) + Aquantia AQR PHY over XFI ----
+ * SerDes protocol 0x1555 (non-RDB); the RCW already muxes the lane to XFI.
+ * Stock: AQR is C45 at mdio@fd000 addr 0x0, powered by ETH_5G_EN (PCAL6524 line7),
+ * reset by ETH_5G_RESET_N (line9, active-low), ETH_5G_DISABLE (line8) held low. */
+&i2c0 {
+	status = "okay";
+	eth_expander: gpio@23 {
+		compatible = "nxp,pcal6524";
+		reg = <0x23>;
+		gpio-controller;
+		#gpio-cells = <0x02>;
+		eth5g_en_hog {
+			gpio-hog;
+			gpios = <0x07 0x00>;   /* ETH_5G_EN, drive high = power on */
+			output-high;
+			line-name = "ETH_5G_EN";
+		};
+		eth5g_dis_hog {
+			gpio-hog;
+			gpios = <0x08 0x00>;   /* ETH_5G_DISABLE, drive low = not disabled */
+			output-low;
+			line-name = "ETH_5G_DISABLE";
+		};
+		/* ETH_5G_RESET_N: despite the active-low "_N" name, STOCK drives this
+		 * line LOW to take the AQC114 OUT of reset (board-inverted/wired).
+		 * Driving it HIGH (as the name implied) held the chip in reset -> it
+		 * returned 0xffff on MDIO. Match stock: output-low. */
+		eth5g_reset_hog {
+			gpio-hog;
+			gpios = <0x09 0x00>;   /* ETH_5G_RESET_N LOW = out of reset (per stock) */
+			output-low;
+			line-name = "ETH_5G_RESET_N";
+		};
+	};
+
+	/* ---- XR80 front-panel status LEDs: PCAL6524 gpio@21 (i2c0, expander-id 3) ----
+	 * 18 software-driven LEDs (GNSS/BT/WIFI/NET/SIG/ACT/PWR tri-colors). Exposed as plain
+	 * gpio-leds (front-panel-leds node below) so they show in /sys/class/leds and are
+	 * configurable in LuCI. Line map per stock DTS gpio-line-names. Offset 18
+	 * (LPWA_DEBUG_UART_EN) is NOT an LED and is deliberately left unclaimed. */
+	fp_expander: gpio@21 {
+		compatible = "nxp,pcal6524";
+		reg = <0x21>;
+		gpio-controller;
+		#gpio-cells = <0x02>;
+	};
+};
+
+/* Front-panel LEDs wired to fp_expander (gpio@21) lines. color: 1=RED 2=GREEN 3=BLUE
+ * (dt-bindings/leds/common.h); sysfs name = "<color>:<function>" (gpio-leds, no
+ * devicename prefix). Offsets follow the stock gpio@21 gpio-line-names.
+ *
+ * GPIO flags (3rd cell) mirror the stock 5.4 DTB (from stock lexus-medium.dts `leds` node):
+ *   blue/green sub-LEDs = 1 (GPIO_ACTIVE_LOW): off = driven HIGH, on = driven LOW.
+ *   red sub-LEDs        = 7 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN) — kept for stock parity.
+ *   power sub-LEDs      = 0 (GPIO_ACTIVE_HIGH): on = driven HIGH, off = driven LOW.
+ *
+ * ★ VERIFIED LIVE ON HARDWARE 2026-07-02 (this is the real, corrected story — supersedes the
+ * old "coupled matrix / needs a userspace scan daemon" conclusion, which was WRONG):
+ *   - Stock is NOT time-multiplexing a matrix. It drives these as plain gpio-leds via the
+ *     standard /sys/class/leds interface (stock's led.lua treemgr store just writes
+ *     brightness/trigger). So mainline gpio-leds is the correct, complete solution.
+ *   - Every status LED independently shows a clean single color (R/G/B) AND goes fully dark,
+ *     with NO cross-glow — eyeballed on the panel: all-reds, all-greens, all-blues, all-off.
+ *   - NOTE: mainline 6.6.52 gpiolib does NOT actually apply the open-drain bits here (the red
+ *     lines drive push-pull, confirmed via /sys/kernel/debug/gpio: "off" = out-hi, not in/hiZ).
+ *     It doesn't matter — the reds are DARK when driven high (the earlier "reds glow when
+ *     driven high" note was an artifact of raw-i2c poking that left neighbour pins floating;
+ *     with every pin properly driven by gpio-leds there is no backfeed). flag 7 vs 1 is a
+ *     no-op on this kernel; 7 is kept only to match stock.
+ * green:power defaults ON so the box shows a power light on boot. */
+/ {
+	front-panel-leds {
+		compatible = "gpio-leds";
+
+		/* GNSS position (offsets 0-2) */
+		led-gnss-blue  { gpios = <&fp_expander 0 1>;  color = <3>; function = "gnss"; };
+		led-gnss-green { gpios = <&fp_expander 1 1>;  color = <2>; function = "gnss"; };
+		led-gnss-red   { gpios = <&fp_expander 2 7>;  color = <1>; function = "gnss"; };
+
+		/* WIFI/BT position (offsets 3-5: BT_BLU, WIFI_GRN, WIFI_RED) */
+		led-bt-blue    { gpios = <&fp_expander 3 1>;  color = <3>; function = "bluetooth"; };
+		led-wlan-green { gpios = <&fp_expander 4 1>;  color = <2>; function = "wlan"; };
+		led-wlan-red   { gpios = <&fp_expander 5 7>;  color = <1>; function = "wlan"; };
+
+		/* NET position (offsets 6-8) */
+		led-net-blue   { gpios = <&fp_expander 6 1>;  color = <3>; function = "net"; };
+		led-net-green  { gpios = <&fp_expander 7 1>;  color = <2>; function = "net"; };
+		led-net-red    { gpios = <&fp_expander 8 7>;  color = <1>; function = "net"; };
+
+		/* SIGNAL position (offsets 9-11) */
+		led-sig-blue   { gpios = <&fp_expander 9 1>;  color = <3>; function = "signal"; };
+		led-sig-green  { gpios = <&fp_expander 10 1>; color = <2>; function = "signal"; };
+		led-sig-red    { gpios = <&fp_expander 11 7>; color = <1>; function = "signal"; };
+
+		/* ACTIVITY position (offsets 12-14) */
+		led-act-blue   { gpios = <&fp_expander 12 1>; color = <3>; function = "activity"; };
+		led-act-green  { gpios = <&fp_expander 13 1>; color = <2>; function = "activity"; };
+		led-act-red    { gpios = <&fp_expander 14 7>; color = <1>; function = "activity"; };
+
+		/* POWER position (offsets 15-17: PWR_BLU, PWR_GRN, CPU_PWR_RED) — active-HIGH */
+		led-pwr-blue   { gpios = <&fp_expander 15 0>; color = <3>; function = "power"; };
+		led-pwr-green  { gpios = <&fp_expander 16 0>; color = <2>; function = "power";
+				 default-state = "on"; };
+		led-cpu-red    { gpios = <&fp_expander 17 0>; color = <1>; function = "power"; };
+	};
+};
+
+&aqr105_phy {
+	/delete-property/ interrupts;          /* XR80 AQR has no host IRQ; poll */
+	reg = <0x00>;                          /* AQR at MDIO addr 0 (stock), not RDB's 1 */
+
+	/* XR80: expose the two 5G-port RJ45 LEDs as Linux LED-class devices (phylib of_phy_led),
+	 * so they appear in /sys/class/leds and are configurable in LuCI (System -> LED Config).
+	 * reg = the PHY LED pin index (0..2). color/function only affect the LED's display name.
+	 * No default-trigger here — defaults are set via OpenWrt's /etc/config/system 'led' sections
+	 * (uci), which is what LuCI edits. led@1 is the board's activity LED (NVM default RX_ACT). */
+	leds {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		led@0 {
+			reg = <0>;
+			color = <2>;           /* GREEN */
+			function = "lan";
+		};
+		led@1 {
+			reg = <1>;
+			color = <4>;           /* AMBER */
+			function = "activity";
+		};
+	};
+};
+
+/* ★ LS1043A erratum A-011043: MDIO C45 reads falsely set the read-error bit, so
+ * the memac-mdio driver reports the C45 AQC114 as "missing at address 0" (while
+ * C22 reads on mdio@fc000/AR8035 are unaffected). The driver only ignores the
+ * false error when fsl,erratum-a011043 is present. Upstream's shared
+ * qoriq-fman3-0.dtsi omits it for LS1043A -> add it to both memac MDIO buses. */
+&mdio0  { fsl,erratum-a011043; };   /* fc000 EMI1 (1G AR8035) */
+&xmdio0 { fsl,erratum-a011043; };   /* fd000 EMI2 (5G AQC114) */
