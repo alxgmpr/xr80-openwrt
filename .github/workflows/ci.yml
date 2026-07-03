@@ -1,0 +1,93 @@
+name: CI
+
+# Proves the XR80 build reproduces from a clean checkout:
+#   validate — fast sanity (script syntax + the C helpers compile) on every push/PR
+#   build    — full from-scratch build on a native arm64 runner, then publishes the
+#              artifact checksums and uploads the images. Green = it reproduces.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', 'NOTICE.md', 'docs/**']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE', 'NOTICE.md', 'docs/**']
+  workflow_dispatch:       # run the full build on demand
+  schedule:
+    - cron: '0 6 * * 1'    # weekly: prove it still reproduces against current upstream
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate (syntax + compile helpers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax check
+        run: |
+          for s in scripts/*.sh build/build_usb.sh build/tools/*.initd; do
+            bash -n "$s" && echo "ok  $s"
+          done
+      - name: Compile the C helpers
+        run: |
+          gcc -static -O2 -Wall -Wextra -o /tmp/i2cpoke build/tools/i2cpoke.c
+          gcc -static -O2 -Wall        -o /tmp/mcu_ka2 build/tools/mcu_ka2.c
+          echo "compiled i2cpoke + mcu_ka2 ok"
+
+  build:
+    name: reproducible build (arm64, from scratch)
+    # Native arm64 runner (free for public repos) — avoids QEMU so the kernel
+    # build is tractable. The build itself runs in an arm64 debian container,
+    # exactly as a local user runs it via scripts/build.sh.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch OpenWrt rootfs (carve squashfs from upstream sdcard image)
+        run: scripts/fetch-openwrt-rootfs.sh
+
+      - name: Build kernel + dtb + rootfs (build/build_usb.sh in an arm64 container)
+        run: scripts/build.sh
+
+      - name: Verify artifacts exist and are non-empty
+        run: |
+          set -e
+          for f in build/out/Image-v20 build/out/lexus-medium.dtb build/out/xr80-rootfs.ext4; do
+            test -s "$f" || { echo "::error::missing or empty artifact: $f"; exit 1; }
+          done
+
+      - name: Check the checked-in DTS matches what the build generates
+        # The build regenerates linux-*/…/lexus-medium.dts from fsl-ls1043a-rdb.dts + the
+        # build_usb.sh heredoc. dts/lexus-medium.dts is a checked-in reference copy; it must
+        # stay byte-identical to the generated one, or the reference has drifted.
+        run: |
+          gen=build/linux-*/arch/arm64/boot/dts/freescale/lexus-medium.dts
+          if ! diff -u $gen dts/lexus-medium.dts; then
+            echo "::error::dts/lexus-medium.dts is out of sync with the build_usb.sh heredoc."
+            echo "::error::Regenerate it: cp <base>/fsl-ls1043a-rdb.dts + append the DTS heredoc, or copy the built file."
+            exit 1
+          fi
+          echo "dts reference is in sync ✓"
+
+      - name: Publish artifact checksums
+        run: |
+          {
+            echo "## Build artifacts (sha256)"
+            echo '```'
+            (cd build/out && sha256sum Image-v20 lexus-medium.dtb xr80-rootfs.ext4)
+            echo '```'
+            echo "_Kernel 6.6.52 · OpenWrt 24.10.0 · built $(date -u +%Y-%m-%dT%H:%M:%SZ) on \`${{ runner.os }}/${{ runner.arch }}\`._"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: xr80-images
+          path: |
+            build/out/Image-v20
+            build/out/lexus-medium.dtb
+            build/out/xr80-rootfs.ext4
+          if-no-files-found: error
+          retention-days: 14

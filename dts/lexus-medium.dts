@@ -230,7 +230,6 @@
 	status = "okay";
 };
 
-
 / {
 	model = "Sierra AirLink XR80";
 	chosen { stdout-path = &lpuart0; };
@@ -351,24 +350,21 @@
  * (dt-bindings/leds/common.h); sysfs name = "<color>:<function>" (gpio-leds, no
  * devicename prefix). Offsets follow the stock gpio@21 gpio-line-names.
  *
- * GPIO flags (3rd cell) mirror the stock 5.4 DTB (from stock lexus-medium.dts `leds` node):
+ * GPIO flags (3rd cell) mirror the stock 5.4 DTB `leds` node:
  *   blue/green sub-LEDs = 1 (GPIO_ACTIVE_LOW): off = driven HIGH, on = driven LOW.
  *   red sub-LEDs        = 7 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN) — kept for stock parity.
  *   power sub-LEDs      = 0 (GPIO_ACTIVE_HIGH): on = driven HIGH, off = driven LOW.
  *
- * ★ VERIFIED LIVE ON HARDWARE 2026-07-02 (this is the real, corrected story — supersedes the
- * old "coupled matrix / needs a userspace scan daemon" conclusion, which was WRONG):
- *   - Stock is NOT time-multiplexing a matrix. It drives these as plain gpio-leds via the
- *     standard /sys/class/leds interface (stock's led.lua treemgr store just writes
- *     brightness/trigger). So mainline gpio-leds is the correct, complete solution.
- *   - Every status LED independently shows a clean single color (R/G/B) AND goes fully dark,
- *     with NO cross-glow — eyeballed on the panel: all-reds, all-greens, all-blues, all-off.
- *   - NOTE: mainline 6.6.52 gpiolib does NOT actually apply the open-drain bits here (the red
- *     lines drive push-pull, confirmed via /sys/kernel/debug/gpio: "off" = out-hi, not in/hiZ).
- *     It doesn't matter — the reds are DARK when driven high (the earlier "reds glow when
- *     driven high" note was an artifact of raw-i2c poking that left neighbour pins floating;
- *     with every pin properly driven by gpio-leds there is no backfeed). flag 7 vs 1 is a
- *     no-op on this kernel; 7 is kept only to match stock.
+ * ★ VERIFIED LIVE ON HARDWARE 2026-07-02 (corrected story — supersedes the old "coupled
+ * matrix / needs a userspace scan daemon" conclusion, which was WRONG): stock is NOT
+ * time-multiplexing a matrix — it drives these as plain gpio-leds via /sys/class/leds
+ * (stock's led.lua treemgr store just writes brightness/trigger). Every status LED shows a
+ * clean single color (R/G/B) AND goes fully dark with NO cross-glow (eyeballed: all-reds,
+ * all-greens, all-blues, all-off). NOTE: mainline 6.6.52 gpiolib does NOT apply the
+ * open-drain bits (reds drive push-pull, "off"=out-hi per /sys/kernel/debug/gpio) — it
+ * doesn't matter, the reds are DARK when driven high (the earlier "reds glow when driven
+ * high" note was a raw-i2c-poking artifact of floating neighbour pins; with all pins driven
+ * by gpio-leds there is no backfeed). flag 7 vs 1 is a no-op here; 7 kept to match stock.
  * green:power defaults ON so the box shows a power light on boot. */
 / {
 	front-panel-leds {

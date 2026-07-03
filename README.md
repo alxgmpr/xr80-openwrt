@@ -1,5 +1,8 @@
 # Mainline Linux + OpenWrt on the Sierra Wireless AirLink XR80
 
+<!-- After creating the GitHub repo, replace OWNER with your GitHub username/org. -->
+[![CI](https://github.com/OWNER/xr80-openwrt/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/xr80-openwrt/actions/workflows/ci.yml)
+
 Run a modern **mainline Linux 6.6 kernel with OpenWrt 24.10** on the **Sierra Wireless AirLink
 XR80** cellular router — persistently, from eMMC, with all three Ethernet ports, the RTC, and the
 front-panel LEDs working, and the vendor's supervisor-MCU watchdog kept happy so the board stays
@@ -147,6 +150,22 @@ always recovers the board.
 - [docs/mcu-keepalive.md](docs/mcu-keepalive.md) — the ~290 s supervisor reset and the keepalive fix
 - [docs/networking.md](docs/networking.md) — the three Ethernet ports, PHY fixes, br-lan/DHCP
 - [docs/front-panel-leds.md](docs/front-panel-leds.md) — the 18-LED PCAL6524 map and how they're driven
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) proves the build reproduces from a clean
+checkout:
+
+- **validate** (every push/PR) — script syntax and the C helpers compile.
+- **build** (native `arm64` runner; also weekly and on-demand) — runs the exact
+  `scripts/fetch-openwrt-rootfs.sh` → `scripts/build.sh` pipeline a stranger would run, confirms all
+  three artifacts are produced, checks the checked-in `dts/lexus-medium.dts` still matches what the
+  build generates, publishes the artifact **sha256sums** to the run summary, and uploads the images.
+
+A green badge means the whole pipeline built from scratch against current upstream. Note the kernel
+`Image` and ext4 rootfs are **not** bit-for-bit reproducible across runs (kernel build timestamp,
+filesystem mtimes/UUID); the published checksums are per-run provenance, and the **device tree** is
+the deterministic artifact that's gated for drift.
 
 ## License
 
