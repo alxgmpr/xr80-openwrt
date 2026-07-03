@@ -9,12 +9,10 @@ powered.
 
 This is an independent reverse-engineering project on personally-owned hardware. **It ships only
 original work** — build scripts, a device tree, small C helpers, and documentation. It contains
-**no Sierra Wireless firmware or binaries**; you supply your own device. Please read
-[`NOTICE.md`](NOTICE.md) (legal, safety, regulatory) before starting.
+**no Sierra Wireless firmware or binaries**; you supply your own device.
 
-> ⚠️ **You need a serial console and you proceed at your own risk.** Nothing here is a hard brick —
-> stock firmware stays untouched on eMMC `p1` and the boot path is reversible from U-Boot — but you
-> are modifying a device with **cellular radios**; see [`NOTICE.md`](NOTICE.md).
+**You need a serial console.** Nothing here is a hard brick — stock firmware stays untouched on eMMC
+`p1` and the boot path is fully reversible from U-Boot.
 
 ## Status — what works
 
@@ -28,7 +26,7 @@ original work** — build scripts, a device tree, small C helpers, and documenta
 | Persistent RTC (PCF85263) | ✅ |
 | Front-panel status LEDs (18, PCAL6524) | ✅ all controllable, correct colors + true-off — see [docs/front-panel-leds.md](docs/front-panel-leds.md) |
 | Auto-boot OpenWrt on power-on | ✅ via a persistent U-Boot env var |
-| Cellular modem / LPWA radios | ❌ not brought up (intentionally — see NOTICE) |
+| Cellular modem / LPWA radios | ❌ not brought up |
 | USB host / USB storage | ❌ the USB-C port is a device/gadget port (no host) |
 
 ## Hardware at a glance
@@ -168,4 +166,4 @@ the deterministic artifact that's gated for drift.
 
 ## License
 
-GPL-2.0-or-later. See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md).
+GPL-2.0-or-later. See [`LICENSE`](LICENSE). Not affiliated with Sierra Wireless / Semtech.
