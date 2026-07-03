@@ -17,12 +17,22 @@ apt-get install -y --no-install-recommends \
 
 cd /work
 mkdir -p cache out
-if [ ! -f "cache/linux-$KVER.tar.xz" ]; then
-  wget -O "cache/linux-$KVER.tar.xz" \
-    "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KVER.tar.xz"
+# Kernel source. kernel.org's CDN drops superseded stable point releases (linux-$KVER.tar.xz
+# 404s once a newer 6.6.x ships), so fall back to the permanent git.kernel.org tag snapshot
+# (.tar.gz, same tree — verified byte-identical). Either cached file is accepted.
+if [ ! -f "cache/linux-$KVER.tar.xz" ] && [ ! -f "cache/linux-$KVER.tar.gz" ]; then
+  if wget -O "cache/linux-$KVER.tar.xz" \
+        "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-$KVER.tar.xz"; then
+    echo "fetched linux-$KVER.tar.xz from cdn.kernel.org"
+  else
+    rm -f "cache/linux-$KVER.tar.xz"
+    echo "cdn.kernel.org 404 for linux-$KVER.tar.xz — falling back to git.kernel.org snapshot"
+    wget -O "cache/linux-$KVER.tar.gz" \
+      "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/snapshot/linux-$KVER.tar.gz"
+  fi
 fi
 rm -rf "linux-$KVER"
-tar -C /work -xf "cache/linux-$KVER.tar.xz"
+tar -C /work -xf "cache/linux-$KVER.tar.xz" 2>/dev/null || tar -C /work -xf "cache/linux-$KVER.tar.gz"
 SRC="/work/linux-$KVER"
 
 # -------- OpenWrt armv8_64b rootfs as the (RAM) initramfs --------
