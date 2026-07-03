@@ -16,18 +16,18 @@ original work** — build scripts, a device tree, small C helpers, and documenta
 
 ## Status — what works
 
-| Area | State |
-|---|---|
-| Boot: mainline 6.6.52 from eMMC, SMP, console, eMMC | ✅ persistent (root on eMMC `p2`, stock `p1` untouched) |
-| Supervisor-MCU ~290 s reset | ✅ solved (`mcu_ka2` keepalive) — see [docs/mcu-keepalive.md](docs/mcu-keepalive.md) |
-| 2× 1G Ethernet (AR8035, RGMII) | ✅ works (RX-delay fix) |
-| 5G/10G port (Aquantia AQR114C) | ✅ works, 1Gbps/full, 0% loss; RJ45 link/act LEDs lit |
-| OpenWrt: br-lan (all 3 ports) + DHCP + LuCI | ✅ plug any port, get a lease |
-| Persistent RTC (PCF85263) | ✅ |
-| Front-panel status LEDs (18, PCAL6524) | ✅ all controllable, correct colors + true-off — see [docs/front-panel-leds.md](docs/front-panel-leds.md) |
-| Auto-boot OpenWrt on power-on | ✅ via a persistent U-Boot env var |
-| Cellular modem / LPWA radios | ❌ not brought up |
-| USB host / USB storage | ❌ the USB-C port is a device/gadget port (no host) |
+| Area | Works | Notes |
+|---|:---:|---|
+| Boot: mainline 6.6.52 from eMMC, SMP, console, eMMC | yes | persistent (root on eMMC `p2`, stock `p1` untouched) |
+| Supervisor-MCU ~290 s reset | yes | solved (`mcu_ka2` keepalive) — see [docs/mcu-keepalive.md](docs/mcu-keepalive.md) |
+| 2× 1G Ethernet (AR8035, RGMII) | yes | RX-delay fix |
+| 5G/10G port (Aquantia AQR114C) | yes | 1Gbps/full, 0% loss; RJ45 link/act LEDs lit |
+| OpenWrt: br-lan (all 3 ports) + DHCP + LuCI | yes | plug any port, get a lease |
+| Persistent RTC (PCF85263) | yes | |
+| Front-panel status LEDs (18, PCAL6524) | yes | all controllable, correct colors + true-off — see [docs/front-panel-leds.md](docs/front-panel-leds.md) |
+| Auto-boot OpenWrt on power-on | yes | via a persistent U-Boot env var |
+| Cellular modem / LPWA radios | no | not brought up |
+| USB host / USB storage | no | the USB-C port is a device/gadget port (no host) |
 
 ## Hardware at a glance
 

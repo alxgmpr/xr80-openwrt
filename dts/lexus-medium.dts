@@ -355,7 +355,7 @@
  *   red sub-LEDs        = 7 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN) — kept for stock parity.
  *   power sub-LEDs      = 0 (GPIO_ACTIVE_HIGH): on = driven HIGH, off = driven LOW.
  *
- * ★ VERIFIED LIVE ON HARDWARE 2026-07-02 (corrected story — supersedes the old "coupled
+ * VERIFIED LIVE ON HARDWARE 2026-07-02 (corrected story — supersedes the old "coupled
  * matrix / needs a userspace scan daemon" conclusion, which was WRONG): stock is NOT
  * time-multiplexing a matrix — it drives these as plain gpio-leds via /sys/class/leds
  * (stock's led.lua treemgr store just writes brightness/trigger). Every status LED shows a
@@ -428,7 +428,7 @@
 	};
 };
 
-/* ★ LS1043A erratum A-011043: MDIO C45 reads falsely set the read-error bit, so
+/* LS1043A erratum A-011043: MDIO C45 reads falsely set the read-error bit, so
  * the memac-mdio driver reports the C45 AQC114 as "missing at address 0" (while
  * C22 reads on mdio@fc000/AR8035 are unaffected). The driver only ignores the
  * false error when fsl,erratum-a011043 is present. Upstream's shared
