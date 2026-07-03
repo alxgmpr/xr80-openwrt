@@ -1,7 +1,6 @@
 # Mainline Linux + OpenWrt on the Sierra Wireless AirLink XR80
 
-<!-- After creating the GitHub repo, replace OWNER with your GitHub username/org. -->
-[![CI](https://github.com/OWNER/xr80-openwrt/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/xr80-openwrt/actions/workflows/ci.yml)
+[![CI](https://github.com/alxgmpr/xr80-openwrt/actions/workflows/ci.yml/badge.svg)](https://github.com/alxgmpr/xr80-openwrt/actions/workflows/ci.yml)
 
 Run a modern **mainline Linux 6.6 kernel with OpenWrt 24.10** on the **Sierra Wireless AirLink
 XR80** cellular router — persistently, from eMMC, with all three Ethernet ports, the RTC, and the
